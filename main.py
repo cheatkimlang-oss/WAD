@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from pydantic import BaseModel, Field  # Lab 09 (Step 7): Pydantic imports
+from pydantic import BaseModel, Field
 
 app = FastAPI(
     title="EduRisk Analytics API",
@@ -8,8 +8,6 @@ app = FastAPI(
 )
 
 
-# Lab 09 (Steps 8, 16, 20): request schema for POST /risk-check
-# Field constraints: min_length=1 means not empty, ge=0 means >= 0, le=100 means <= 100
 class RiskCheckRequest(BaseModel):
     student_name: str = Field(
         min_length=1,
@@ -33,7 +31,6 @@ class RiskCheckRequest(BaseModel):
         ge=0,
         description="Weekly study hours"
     )
-    # Lab 09 (Step 20): optional field, so the request still works without it
     notes: str | None = Field(
         default=None,
         description="Optional note about the student"
@@ -93,7 +90,7 @@ students = [
 def home():
     return {
         "message": "EduRisk Analytics API is running",
-        "version": "Lab 09",  # Lab 09 (Step 29): was "Lab 08"
+        "version": "Lab 09",
         "status": "success",
         "available_endpoints": [
             "/students",
@@ -101,7 +98,7 @@ def home():
             "/students/{student_id}",
             "/courses/{course_name}",
             "/filter-students",
-            "/risk-check",  # Lab 09 (Step 29): new endpoint listed
+            "/risk-check",
             "/docs"
         ]
     }
@@ -194,11 +191,6 @@ def filter_students(
     }
 
 
-# Lab 09 (Steps 9, 23): validated POST endpoint with rule-based risk logic
-#   High Risk:   score < 60 OR attendance < 70
-#   Medium Risk: score < 75 OR attendance < 80
-#   Low Risk:    otherwise
-# Invalid input (missing field, wrong type, out of range) returns HTTP 422 automatically.
 @app.post("/risk-check")
 def risk_check(data: RiskCheckRequest):
     if data.score < 60 or data.attendance < 70:
